@@ -430,7 +430,7 @@ const PAL = {
 };
 
 
-const T = 16; // tile size in game pixels
+const T = 16; 
 function mk(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function P(g, c, x, y, w = 1, h = 1){ g.fillStyle = PAL[c]; g.fillRect(x, y, w, h); }
 function disc(g, c, cx, cy, r){
@@ -441,13 +441,13 @@ function ellipse(g, c, cx, cy, rx, ry){
   for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++)
     if ((x*x)/(rx*rx) + (y*y)/(ry*ry) <= 1) P(g, c, cx + x, cy + y);
 }
-// deterministic pseudo-random 0..1 for tile variation
+
 function hash(x, y, k = 0){
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(k, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 }
-// draw a sprite written as strings of palette keys ('.' = transparent)
+
 function drawRows(g, rows, ox = 0, oy = 0){
   rows.forEach((r, y) => { for (let x = 0; x < r.length; x++){ const c = r[x]; if (c !== '.' && PAL[c]) P(g, c, ox + x, oy + y); } });
 }
@@ -477,7 +477,7 @@ function pixelText(g, str, x, y, c){
 
 
 const MAP = [
-  //  west: Oso + Sol  | Paseo | east: Puerta de Alcalá + Retiro
+  
   '##############' + '==' + '-T..T..T..T-',
   '#--TS-XX--T--#' + '==' + '-..*XXXX*..-',
   '#*-L--XX--L-*#' + '==' + '-.*.XXXX.*.-',
@@ -509,7 +509,7 @@ const PLACES = {
   retiro: { sign:[23,8], label:'LAGO DEL RETIRO',  tp:{ x:23*T+8,  y: 9*T+14, face:'right' } },
   alcala: { sign:[18,4], label:'PUERTA DE ALCALA', tp:{ x:22*T,    y: 5*T+14, face:'up'    } }
 };
-const START = { x: 7*T, y: 11*T + 14 }; // right next to the Km 0 plaque
+const START = { x: 7*T, y: 11*T + 14 }; 
 const PLAQUE = { x: 7*T, y: 12*T + 14 };
 
 
@@ -528,7 +528,7 @@ function legs(view, f, Pc, Sc){
 }
 
 const CHARS = {
-  // Max — messy wavy voluminous hair with fringe, thick brows, stubble, cigarette, faded plaid shirt
+  
   max: {
     pants:'h', shoes:'0',
     front:[
@@ -577,7 +577,7 @@ const CHARS = {
       '.....lal8al.....'
     ]
   },
-  // Santi Arauz — strong, wavy dark quiff, big smile, grey hoodie
+  
   santiago: {
     pants:'1', shoes:'4',
     front:[
@@ -596,7 +596,7 @@ const CHARS = {
       '.88.33333333.88.'
     ]
   },
-  // Diego Lujambio — strong, short brown hair, navy polo, backpack, sweater tied round the waist
+  
   diego: {
     pants:'4', shoes:'0',
     front:[
@@ -616,7 +616,7 @@ const CHARS = {
     ],
     overlay:[[6,13,'1'],[7,13,'1'],[8,13,'1'],[9,13,'1'],[7,14,'1'],[8,14,'2']]
   },
-  // Jakub Duty — golden side-swept hair, moustache, cigarette, white tank top, gold chain
+  
   jakub: {
     pants:'1', shoes:'0',
     front:[
@@ -635,7 +635,7 @@ const CHARS = {
       '..8.44444444.8..'
     ]
   },
-  // Pablo Tronchoni — messy wavy hair, rosy cheeks, round nose, grey V-neck over light-blue shirt, cubata
+  
   pablo: {
     pants:'1', shoes:'0',
     front:[
@@ -655,7 +655,7 @@ const CHARS = {
     ],
     overlay:[[14,7,'b'],[14,8,'b'],[13,9,'3'],[14,9,'3'],[13,10,'j'],[14,10,'6'],[13,11,'6'],[14,11,'6'],[13,12,'6'],[14,12,'3']]
   },
-  // Alba Neira — long dark hair with lighter ends, thick black brows, long nose, gold earrings, black top, coral trousers, brownie
+  
   alba: {
     pants:'b', shoes:'4',
     front:[
@@ -675,7 +675,7 @@ const CHARS = {
     ],
     overlay:[[1,10,'c'],[2,10,'c'],[1,11,'6'],[2,11,'5'],[1,12,'5'],[2,12,'6']]
   },
-  // A lost delegate in a blazer, holding a placard (secret NPC)
+  
   delegate: {
     pants:'1', shoes:'0',
     front:[
@@ -697,7 +697,7 @@ const CHARS = {
   }
 };
 
-// Pre-render every character into small canvases: {down:[f0,f1,f2], up, left, right}
+
 function buildChar(def){
   const out = {};
   const views = def.back ? ['down','up','right'] : ['down'];
@@ -746,10 +746,10 @@ function tStreet(g,x,y,tx,ty){
   P(g,'1',x,y,16,16);
   for (let i=0;i<5;i++) P(g,'2', x+(hash(tx,ty,i)*16|0), y+(hash(tx,ty,i+5)*16|0));
   const paseo = tx === 14 || tx === 15, alcala = ty === 5 || ty === 6;
-  if (paseo && (ty === 4 || ty === 7)) { for (let i=1;i<16;i+=4) P(g,'4',x+i,y+3,2,10); }          // zebra
-  else if (alcala && (tx === 7 || tx === 21 || tx === 22)) { for (let i=1;i<16;i+=4) P(g,'4',x+3,y+i,10,2); } // zebra
-  else if (paseo && !alcala) { if (tx === 14 && ty % 2 === 0) P(g,'4',x+15,y+3,1,9); }            // centre line
-  else if (ty === 5 && !paseo && tx % 2 === 0) P(g,'4',x+3,y+15,10,1);                            // centre line
+  if (paseo && (ty === 4 || ty === 7)) { for (let i=1;i<16;i+=4) P(g,'4',x+i,y+3,2,10); }          
+  else if (alcala && (tx === 7 || tx === 21 || tx === 22)) { for (let i=1;i<16;i+=4) P(g,'4',x+3,y+i,10,2); } 
+  else if (paseo && !alcala) { if (tx === 14 && ty % 2 === 0) P(g,'4',x+15,y+3,1,9); }            
+  else if (ty === 5 && !paseo && tx % 2 === 0) P(g,'4',x+3,y+15,10,1);                            
 }
 function tGravel(g,x,y,tx,ty){
   P(g,'9',x,y,16,16);
@@ -822,7 +822,7 @@ function tRoof(g,x,y,tx,ty){
   for (let i=0;i<4;i++) P(g,hi, x+(hash(tx,ty,i)*15|0), y+((hash(tx,ty,i+4)*4|0)*4+1), 2,1);
   if (hash(tx,ty,11) < 0.15){ P(g,'5',x+10,y+3,3,5); P(g,'2',x+10,y+2,3,1); }
 }
-// pick a sensible ground under objects (bench, lamp, sign...)
+
 function baseKind(tx,ty){
   const found = [[-1,0],[0,-1],[1,0],[0,1]].map(([dx,dy]) => tileAt(tx+dx,ty+dy));
   for (const k of ['-','.','*',',','=']) if (found.includes(k)) return k === '*' ? '.' : k;
@@ -845,13 +845,13 @@ function drawTile(g,ch,tx,ty){
     case '~': tWater(g,x,y,tx,ty); break;
     case 'T': tTree(g,x,y,tx,ty); break;
     case 'h': tHedge(g,x,y,tx,ty); break;
-    case 'C': P(g,'a',x,y,16,16); break; // covered by the Casa de Correos drawing
+    case 'C': P(g,'a',x,y,16,16); break; 
     case '#': {
       const below = tileAt(tx,ty+1);
       if (ty === ROWS-1 || below === '#' || below === 'C') tRoof(g,x,y,tx,ty); else tFacade(g,x,y,tx,ty);
       break;
     }
-    default: { // objects standing on ground
+    default: { 
       drawGround(g, baseKind(tx,ty), x, y, tx, ty);
       if (ch === 'B') tBench(g,x,y);
       else if (ch === 'L') tLamp(g,x,y);
@@ -860,10 +860,8 @@ function drawTile(g,ch,tx,ty){
   }
 }
 
-/* =====================================================================
-   6. LANDMARKS (drawn with code)
-   ===================================================================== */
-// Casa de Correos with its clock — south side of Puerta del Sol
+
+
 function drawCasa(g,X,Y){
   P(g,'a',X,Y,128,48);
   for (let yy=6; yy<36; yy+=3) for (let xx=((yy/3)%2)*3; xx<128; xx+=6) P(g,'6',X+xx,Y+yy);
@@ -875,7 +873,7 @@ function drawCasa(g,X,Y){
   }
   P(g,'4',X,Y+21,128,1);
   P(g,'3',X,Y+36,128,12); P(g,'2',X,Y+47,128,1);
-  // central white tower with the famous clock
+  
   P(g,'4',X+50,Y,28,36); P(g,'3',X+50,Y,1,36); P(g,'3',X+77,Y,1,36);
   P(g,'2',X+56,Y,16,2);
   disc(g,'0',X+64,Y+11,6); disc(g,'4',X+64,Y+11,5);
@@ -884,18 +882,18 @@ function drawCasa(g,X,Y){
   P(g,'0',X+53,Y+22,22,1);
   for (const dx of [52,61,70]){ P(g,'1',X+dx,Y+39,6,9); P(g,'1',X+dx+1,Y+38,4,1); }
 }
-// Km 0 plaque on the ground
+
 function drawPlaque(g,cx,cy){
   ellipse(g,'6',cx,cy,9,4); ellipse(g,'c',cx,cy,8,3);
   pixelText(g,'KM0',cx-5,cy-2,'5');
 }
-// Sol fountain (2×2 tiles)
+
 function drawFountain(g,X,Y){
   ellipse(g,'2',X+16,Y+18,15,11); ellipse(g,'3',X+16,Y+17,14,10); ellipse(g,'i',X+16,Y+17,11,7);
   P(g,'j',X+8,Y+15,4,1); P(g,'j',X+20,Y+20,4,1);
   P(g,'3',X+14,Y+8,4,10); P(g,'4',X+13,Y+7,6,2); P(g,'2',X+17,Y+9,1,9);
 }
-// El Oso y el Madroño (32×32)
+
 function drawOso(){
   const c = mk(32,32), g = c.getContext('2d');
   ellipse(g,'1',16,29,14,2);
@@ -904,7 +902,7 @@ function drawOso(){
   disc(g,'e',22,7,7); disc(g,'f',21,6,5);
   [[18,4],[24,3],[26,8],[20,9],[23,6],[17,8],[27,5]].forEach(([x,y]) => P(g,'b',x,y));
   P(g,'g',19,3); P(g,'g',20,2);
-  // bear standing on its hind legs, reaching the tree
+  
   ellipse(g,'5',12,15,4,6);
   disc(g,'5',14,8,3); P(g,'5',11,4,2,2); P(g,'5',15,4,2,1);
   P(g,'6',17,8,2,2); P(g,'0',18,8); P(g,'0',15,7);
@@ -913,7 +911,7 @@ function drawOso(){
   P(g,'6',10,12,1,5);
   return c;
 }
-// Puerta de Alcalá (64×48)
+
 function drawPuerta(){
   const c = mk(64,48), g = c.getContext('2d');
   P(g,'1',2,46,60,2);
@@ -934,7 +932,7 @@ function drawPuerta(){
 }
 const OSO_IMG = drawOso(), PUERTA_IMG = drawPuerta();
 
-// Build the static background once
+
 const BG = (() => {
   const c = mk(MAP_W, MAP_H), g = c.getContext('2d');
   for (let ty=0; ty<ROWS; ty++) for (let tx=0; tx<COLS; tx++) drawTile(g, MAP[ty][tx], tx, ty);
@@ -944,13 +942,11 @@ const BG = (() => {
   return c;
 })();
 
-/* Small UI patterns drawn on the map */
+
 const STAR = ['...d...','..ddd..','ddddddd','.ddddd.','..ddd..','.dd.dd.','d.....d'];
 const BANG = ['.00000.','0444440','044b440','044b440','044b440','0444440','044b440','0444440','.00000.','...00..','....0..'];
 
-/* =====================================================================
-   7. GAME STATE
-   ===================================================================== */
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
@@ -964,20 +960,18 @@ let started = false, dlg = null, endShown = false, nearNPC = null, time = 0;
 let L = { s:2, left:0, top:0, vw:MAP_W, vh:MAP_H };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
-/* Pigeons in the plazas */
+
 const PIGEON_SPOTS = [[3,8],[11,8],[4,11],[11,11],[3,4],[11,3],[19,4],[26,4],[18,15],[25,14]];
 const pigeons = PIGEON_SPOTS.map(([tx,ty],i) => ({
   hx: tx*T+8, hy: ty*T+12, x: tx*T+8, y: ty*T+12, state:'idle', t: hash(i,1)*3, flip: i%2===0,
   vx:0, vy:0, peck:false
 }));
-/* Rowing boats on the Retiro lake */
+
 const boats = [ { x:296, y:166, vx:5 }, { x:370, y:186, vx:-4 }, { x:330, y:206, vx:3 } ];
-/* Cigarette smoke particles */
+
 const smoke = []; let smokeT = 0;
 
-/* =====================================================================
-   8. SOUND (optional, OFF by default) — tiny chiptune beeps
-   ===================================================================== */
+
 const Sound = {
   on:false, ac:null,
   init(){
@@ -1002,9 +996,7 @@ const Sound = {
   fanfare(){ [[523,0],[523,.12],[523,.24],[698,.36],[880,.6],[784,.84],[1047,1.0]].forEach(([f,d]) => this.tone(f, 0.22, 'square', 0.05, d)); }
 };
 
-/* =====================================================================
-   9. DIALOG — pagination (~40 words) + typewriter
-   ===================================================================== */
+
 const wc = s => s.trim().split(/\s+/).filter(Boolean).length;
 function paginate(text, target = 40){
   const pages = [];
@@ -1038,13 +1030,13 @@ function openDialog(loc){
   const a = ANSWERS[loc];
   openTalk({ loc, npc:a.npc, place:a.place, title:a.title, text:a.text, ids: NPCS.filter(n => n.loc === loc).map(n => n.id) });
 }
-// generic dialog: used by the 4 answers and by the secret conversations
+
 function openTalk(c){
   dlg = { loc: c.loc || null, pages: paginate(c.text), i:0, chars:0, typing:true, onEnd: c.onEnd || null };
   $('dlgName').textContent = c.npc;
   $('dlgPlace').textContent = c.place;
   $('dlgTitle').textContent = c.title;
-  // photos of the people at this location (Puerta de Alcalá has two)
+  
   const names = c.npc.split(/\s*&\s*/);
   $('dlgPhotos').innerHTML = '';
   (c.ids || []).forEach((id, i) => {
@@ -1103,9 +1095,7 @@ function updateCounter(){
   buildTpMenu();
 }
 
-/* =====================================================================
-   10. INPUT
-   ===================================================================== */
+
 const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
 function clearKeys(){ for (const k in keys) keys[k] = touchKeys[k] = false; document.querySelectorAll('#dpad .held').forEach(b => b.classList.remove('held')); }
 const overlayOpen = () => !$('reader').classList.contains('hidden') || !$('start').classList.contains('hidden') || !$('end').classList.contains('hidden');
@@ -1120,10 +1110,10 @@ function interact(){
 }
 
 document.addEventListener('keydown', e => {
-  // secret: Konami code ↑↑↓↓←→←→ B A
+  
   konamiBuf.push(e.code); if (konamiBuf.length > KONAMI.length) konamiBuf.shift();
   if (konamiBuf.join() === KONAMI.join()){ konamiBuf = []; toggleShades(); }
-  // secret: N toggles night
+  
   if (e.code === 'KeyN' && started && !dlg && !overlayOpen()){ nightForced = !isNight(); toast(nightForced ? 'Night falls over Madrid.' : 'Good morning, Madrid.'); }
   const action = e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE';
   if (e.code === 'Escape'){
@@ -1149,14 +1139,14 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
 window.addEventListener('blur', clearKeys);
 
-// tap on the map = talk / advance
+
 canvas.addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
 $('prompt').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
 $('dialog').addEventListener('click', e => { if (!e.target.closest('button')) advance(); });
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgBack').addEventListener('click', back);
 
-// touch D-pad
+
 document.querySelectorAll('#dpad button').forEach(b => {
   const d = b.dataset.dir;
   const on  = e => { e.preventDefault(); touchKeys[d] = true;  b.classList.add('held'); try { b.setPointerCapture(e.pointerId); } catch(_){} };
@@ -1167,12 +1157,10 @@ document.querySelectorAll('#dpad button').forEach(b => {
 });
 $('btnA').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
 
-// buttons should not keep focus (so SPACE never re-clicks them)
+
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
 
-/* =====================================================================
-   11. HUD: sound, teleport menu, reader, start / end screens
-   ===================================================================== */
+
 $('btnSound').addEventListener('click', () => {
   Sound.on = !Sound.on;
   if (Sound.on){ Sound.init(); Sound.talk(); }
@@ -1211,7 +1199,7 @@ function teleport(loc){
   openDialog(loc);
 }
 
-// clean reading view
+
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 function toHTML(text){
   return text.trim().split(/\n\s*\n/).map(p => {
@@ -1276,7 +1264,7 @@ $('btnRestart').addEventListener('click', () => {
   updateCamera();
 });
 
-// portraits on start / end screens
+
 (function screens(){
   $('startSub').textContent = `${APPLICANT.role} application by ${APPLICANT.name}, ${APPLICANT.session}`;
   $('endTitle').textContent = `${APPLICANT.name} — ${APPLICANT.role}, ${APPLICANT.session}`;
@@ -1286,9 +1274,7 @@ $('btnRestart').addEventListener('click', () => {
   ['santiago','diego','max','jakub','pablo','alba'].forEach((k, i) => e.drawImage(SPR[k].down[0], 1 + i*18, 1));
 })();
 
-/* =====================================================================
-   11b. SECRETS & EASTER EGGS
-   ===================================================================== */
+
 const ACH = {
   reader:'Speed Reader', pigeons:'Pigeon Whisperer', grass:'Keep Off the Grass', grapes:'Twelve Grapes',
   konami:'Cheat Code Chair', delegate:'Lost & Found', clause:'Clause Collector', bear:'Bear Necessities',
@@ -1330,7 +1316,7 @@ B. Noting with regret that dad jokes remain under-represented in General Assembl
   }
 };
 
-// Konami code → everybody wears sunglasses (tap the counter 7× on mobile)
+
 const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
 let konamiBuf = [], shades = false, counterTaps = 0;
 function toggleShades(){
@@ -1340,20 +1326,20 @@ function toggleShades(){
 }
 $('counter').addEventListener('click', () => { if (++counterTaps >= 7){ counterTaps = 0; toggleShades(); } });
 
-// Night mode: real clock (21:00–07:00) or press N
+
 let nightForced = null;
 function isNight(){ if (nightForced !== null) return nightForced; const h = new Date().getHours(); return h >= 21 || h < 7; }
 const LAMPS = [];
 for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) if (MAP[ty][tx] === 'L') LAMPS.push([tx*T + 8, ty*T + 2]);
 
-// Hidden clause fragments
+
 const CLAUSES = [[1,8],[12,1],[27,0],[17,16]].map(([tx,ty]) => ({ x: tx*T + 8, y: ty*T + 10, got:false }));
 
-// The bear
+
 let bearT = 0;
 function bearMunch(){ if (bearT > 0) return; bearT = 1.2; Sound.flap(); toast('*munch* The bear ate a madroño.'); unlock('bear'); }
 
-// Twelve grapes on Km 0 (stand still on the plaque)
+
 const grapes = { active:false, n:0, t:0 }; let standT = 0, clockFlash = 0;
 const grapeFx = [], hearts = [];
 let scared = 0, idleT = 0, heartT = 0, lastNear = null;
@@ -1366,15 +1352,15 @@ function updateSecrets(dt){
   if (started && isNight()) unlock('night');
   if (!canMove()) { idleT = 0; return; }
 
-  // idle → point of personal privilege
+  
   idleT = player.moving ? 0 : idleT + dt;
   if (idleT > 25 && !grapes.active){ idleT = 0; toast('MAX: ' + IDLE_LINES[Math.floor(Math.random()*IDLE_LINES.length)]); }
 
-  // keep off the grass (Retiro)
+  
   const ptx = Math.floor(player.x / T), pty = Math.floor((player.y - 2) / T), tc = tileAt(ptx, pty);
   if (ptx >= 16 && pty >= 8 && (tc === '.' || tc === '*')) unlock('grass');
 
-  // clause fragments
+  
   for (const c of CLAUSES){
     if (!c.got && Math.hypot(player.x - c.x, player.y - 4 - c.y) < 10){
       c.got = true; Sound.secret();
@@ -1384,14 +1370,14 @@ function updateSecrets(dt){
     }
   }
 
-  // smoke break with Jakub → hearts
+  
   const j = NPCS.find(n => n.id === 'jakub');
   if (Math.hypot(j.x - player.x, j.y - player.y) < 28 && player.face !== 'up'){
     heartT += dt;
     if (heartT > 0.9){ heartT = 0; hearts.push({ x: (j.x + player.x) / 2, y: Math.min(j.y, player.y) - 24, life:0 }); unlock('smoke'); }
   }
 
-  // twelve grapes
+  
   const onPlaque = Math.hypot(player.x - PLAQUE.x, player.y - PLAQUE.y) < 10;
   if (!grapes.active){
     standT = (onPlaque && !player.moving) ? standT + dt : Math.min(standT, 0) + (standT < 0 ? dt : 0);
@@ -1430,14 +1416,14 @@ function drawShades(x, y, face){
   else if (face === 'left'){ P(ctx,'0',sx+4,sy+5,4,1); P(ctx,'0',sx+5,sy+5,2,2); }
 }
 function drawSecrets(){
-  // clause fragments: little sparkling scrolls
+  
   for (const c of CLAUSES){
     if (c.got) continue;
     const x = Math.round(c.x - 3 - cam.x), y = Math.round(c.y - 2 - cam.y + (Math.floor(time*2) % 2));
     P(ctx,'9',x,y,1,5); P(ctx,'9',x+6,y,1,5); P(ctx,'4',x+1,y,5,5); P(ctx,'2',x+2,y+1,3,1); P(ctx,'2',x+2,y+3,3,1);
     if (Math.floor(time*3 + c.x) % 3 === 0) P(ctx,'d',x+7,y-2);
   }
-  // clock flash during the grapes
+  
   if (clockFlash > 0){
     const cx = Math.round(3*T + 64 - cam.x), cy = Math.round(13*T + 11 - cam.y);
     ctx.globalAlpha = Math.min(1, clockFlash / 0.3);
@@ -1461,9 +1447,7 @@ function drawNight(){
   P(ctx,'d', Math.round(3*T + 64 - cam.x), Math.round(13*T + 11 - cam.y)); // the clock stays lit
 }
 
-/* =====================================================================
-   12. LAYOUT — scale the canvas with crisp pixels, camera on small screens
-   ===================================================================== */
+
 function layout(){
   const W = window.innerWidth, H = window.innerHeight, HUD = 52;
   const reserve = (isTouch && H > W) ? 190 : 0;           // room for the D-pad in portrait
@@ -1490,9 +1474,7 @@ function updateCamera(){
   cam.y = Math.round(Math.max(0, Math.min(MAP_H - L.vh, player.y - 8 - L.vh / 2)));
 }
 
-/* =====================================================================
-   13. UPDATE — movement, collisions, ambient life
-   ===================================================================== */
+
 function solidAt(px, py){
   const tx = Math.floor(px / T), ty = Math.floor(py / T);
   if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return true;
@@ -1532,7 +1514,7 @@ function update(dt){
 
   updateSecrets(dt); updateFx(dt);
 
-  // --- nearest NPC + prompt ---
+  
   nearNPC = null;
   if (canMove()){
     let bd = 31;
@@ -1557,7 +1539,7 @@ function update(dt){
     pr.classList.remove('hidden');
   } else pr.classList.add('hidden');
 
-  // --- typewriter ---
+  
   if (dlg && dlg.typing){
     const text = dlg.pages[dlg.i].text, prev = Math.floor(dlg.chars);
     dlg.chars += dt * CPS;
@@ -1569,7 +1551,7 @@ function update(dt){
     if (n >= text.length) dlg.typing = false;
   }
 
-  // --- pigeons ---
+  
   for (const p of pigeons){
     p.t -= dt;
     if (p.state === 'idle'){
@@ -1594,14 +1576,14 @@ function update(dt){
     }
   }
 
-  // --- boats ---
+  
   for (const b of boats){
     b.x += b.vx * dt;
     if (b.x < 292){ b.x = 292; b.vx *= -1; }
     if (b.x > 398){ b.x = 398; b.vx *= -1; }
   }
 
-  // --- cigarette smoke (Max + Jakub) ---
+  
   smokeT += dt;
   if (smokeT > 0.3){
     smokeT = 0;
@@ -1617,9 +1599,7 @@ function update(dt){
   }
 }
 
-/* =====================================================================
-   14. DRAW
-   ===================================================================== */
+
 function drawPattern(rows, x, y){ drawRows(ctx, rows, x, y); }
 function shadow(x, y, w){ ctx.globalAlpha = 0.3; P(ctx,'0', Math.round(x - w/2 - cam.x), Math.round(y - cam.y), w, 2); ctx.globalAlpha = 1; }
 function drawSprite(img, x, y){ ctx.drawImage(img, Math.round(x - 8 - cam.x), Math.round(y - 15 - cam.y)); }
@@ -1663,7 +1643,7 @@ function draw(){
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(BG, -cam.x, -cam.y);
 
-  // animated water sparkles
+  
   for (let ty = 10; ty <= 13; ty++) for (let tx = 18; tx <= 25; tx++){
     for (let k = 0; k < 2; k++){
       const ph = hash(tx, ty, k) * 6.28;
@@ -1673,16 +1653,16 @@ function draw(){
       }
     }
   }
-  // fountain spray
+  
   for (let i = 0; i < 8; i++){
     const u = (time * 1.1 + i / 8) % 1, dir = i % 2 ? 1 : -1;
     const fx = 7*T + dir * (1 + (i % 3)) * u * 3, fy = 9*T + 6 - Math.sin(Math.PI * u) * 9 + u * 8;
     P(ctx, i % 3 ? 'j' : '4', Math.round(fx - cam.x), Math.round(fy - cam.y));
   }
-  // boats
+  
   boats.forEach(drawBoat);
 
-  // y-sorted world objects
+  
   const ents = [
     { y: 16 + 32, d: () => ctx.drawImage(OSO_IMG, 6*T - cam.x + (bearT > 0 ? Math.round(Math.sin(time*40)) : 0), T - cam.y) },
     { y: 16 + 48, d: () => ctx.drawImage(PUERTA_IMG, 20*T - cam.x, T - cam.y) }
@@ -1694,7 +1674,7 @@ function draw(){
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   for (const p of pigeons) if (p.state === 'fly') drawPigeon(p);
 
-  // smoke
+  
   for (const s of smoke){
     ctx.globalAlpha = Math.max(0, 1 - s.life / 1.6) * 0.85;
     P(ctx, s.life < 0.6 ? '4' : '3', Math.round(s.x - cam.x), Math.round(s.y - cam.y), s.life > 0.9 ? 2 : 1, 1);
@@ -1704,10 +1684,10 @@ function draw(){
   drawNight();
   drawSecrets();
 
-  // sign labels
+  
   LOCS.forEach(drawLabel);
 
-  // markers over NPCs: "!" = not visited yet, ★ = visited
+  
   for (const n of NPCS){
     if (!n.loc) continue; // secret NPCs get no marker
     const near = nearNPC && nearNPC.loc === n.loc;
@@ -1718,9 +1698,6 @@ function draw(){
   }
 }
 
-/* =====================================================================
-   15. MAIN LOOP
-   ===================================================================== */
 let last = performance.now();
 function loop(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
